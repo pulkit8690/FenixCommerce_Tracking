@@ -13,3 +13,7 @@ dist/
 .idea/
 .vscode/
 *.iml
+CLAUDE.md
+PROGRESS.md
+.claude/
+.github/modernize/
