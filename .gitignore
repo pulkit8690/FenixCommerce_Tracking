@@ -1,0 +1,15 @@
+# Privacy: real tracking numbers / data must never be committed
+input/
+fixtures-raw/
+data/
+*.db
+*.db-*
+*.db-wal
+*.db-shm
+target/
+logs/
+loadtest-output/
+dist/
+.idea/
+.vscode/
+*.iml
