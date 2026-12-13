@@ -67,7 +67,14 @@ Wrappers: `scripts/tracker.ps1`, `scripts/tracker.sh` (build the jar on first us
 Header row required; case-insensitive aliases: tracking = `tracking_number | tracking | trackingnumber | tracking_no | ...`, carrier = `carrier | carrier_name | ...`, time zone = `timezone | tz | destination_timezone | ...` (IANA ids such as `America/Chicago`). Tracking numbers are read as strings (leading zeros kept; `9.4001E+21` is rejected as spreadsheet-mangled). Details: [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md).
 
 ### Live USPS use
-`worker` without `--fixture-dir/--base-url` calls the public results page (`tools.usps.com/go/TrackConfirmAction`) politely (rate/in-flight caps, honest User-Agent). The page is bot-protected: on 403/captcha the worker **pauses the carrier** (it never tries to evade). Live access was **not** confirmed for this submission; tests and demos use redacted/synthetic pages (see assumptions: selectors must be confirmed against a real saved page placed in the git-ignored `fixtures-raw/`).
+**Verification status: BLOCKED (2026-12-13).** Low-rate authorized test-label checks to `https://tools.usps.com/go/TrackConfirmAction` returned HTTP 403 with an empty `text/html` response and multiple HTTP 200 non-tracking pages, including an Akamai challenge script. The client recognizes the captured challenge signature as `ACCESS_DENIED`; other unrecognised 200 pages remain safe `PARSE_ERROR` responses, so valid stored shipment data is preserved and never overwritten. No CAPTCHA or access-control bypass was attempted, and no tracking response was parsed or persisted. `worker` without `--fixture-dir/--base-url` calls this public results page politely (rate/in-flight caps, honest User-Agent).
+
+To re-check with a number you own or are authorized to use, set `USPS_TRACKING_NUMBER` locally and run the opt-in test (it is disabled in normal builds):
+```powershell
+$env:USPS_TRACKING_NUMBER = "your-authorized-number"
+.\mvnw.cmd -DrunLiveUspsTest=true -Dtest=LiveUspsIntegrationTest test
+```
+Add `-DcaptureLiveUspsResponse=true` only when you need to save the raw response to git-ignored `fixtures-raw/usps-live-response.html`. The test aborts, rather than passes, on any blocked or unrecognised response. Use `Redactor` before deriving any reusable fixture. Tests and demos otherwise use redacted/synthetic pages.
 
 ## The schedule (PDF table)
 | situation | next check | `schedule_reason` |

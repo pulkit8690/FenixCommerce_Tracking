@@ -176,6 +176,14 @@ class UspsPageParserTest {
     }
 
     @Test
+    void akamaiChallengeReturnedAsHttp200IsAccessDenied() {
+        String challenge = "<html><script>var originalHeaders=[\"redacted\"]; var ja4=\"redacted\";</script></html>";
+        var snapshot = UspsPageParser.parse(challenge, AT);
+        assertThat(UspsPageParser.isAccessDenied(challenge)).isTrue();
+        assertThat(snapshot.kind()).isEqualTo(Kind.ACCESS_DENIED);
+    }
+
+    @Test
     void changedLayoutIsParseErrorNotEmptyHistory() {
         var s = parse("changed_layout");
         assertThat(s.kind()).isEqualTo(Kind.PARSE_ERROR);

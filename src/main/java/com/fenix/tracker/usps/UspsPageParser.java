@@ -54,6 +54,9 @@ public final class UspsPageParser {
     private static final String[] DENIED_MARKERS = {
             "access denied", "captcha", "unusual traffic", "request blocked", "px-captcha", "are you a robot",
             "verify you are human", "automated access", "your request was blocked", "errors.edgesuite.net"};
+    // Observed in an Akamai challenge returned as HTTP 200 by the USPS public endpoint. Either string alone is too
+    // broad, so require both and never classify a page that already has tracking structure as blocked.
+    private static final String[] AKAMAI_CHALLENGE_MARKERS = {"originalheaders", "ja4"};
 
     private UspsPageParser() {}
 
@@ -64,7 +67,8 @@ public final class UspsPageParser {
         boolean looksLikeTracking = low.contains("tb-step") || low.contains("delivery_status");
         if (looksLikeTracking) return false;
         for (String m : DENIED_MARKERS) if (low.contains(m)) return true;
-        return false;
+        for (String m : AKAMAI_CHALLENGE_MARKERS) if (!low.contains(m)) return false;
+        return true;
     }
 
     public static TrackingSnapshot parse(String html, Instant retrievedAt) {
