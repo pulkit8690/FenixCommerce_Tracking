@@ -1,0 +1,121 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R 8 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Length 3652 >>
+stream
+BT /F2 17 Tf 46 745 Td (FenixCommerce engineering intern project) Tj ET
+BT /F2 14 Tf 46 721 Td (Build a delivery-aware USPS tracking agent) Tj ET
+BT /F1 10 Tf 46 697 Td (A customer asks “Where is my order?” Build a background worker that can answer from a stored) Tj ET
+BT /F1 10 Tf 46 683 Td (shipment history. It should check more often when delivery is expected and stop once delivery is) Tj ET
+BT /F1 10 Tf 46 669 Td (confirmed.) Tj ET
+BT /F2 12 Tf 46 649 Td (Input and scope) Tj ET
+BT /F1 10 Tf 46 627 Td (FenixCommerce will supply a CSV of 100+ tracking numbers across carriers, with carrier names and) Tj ET
+BT /F1 10 Tf 46 613 Td (destination time zones where available. Read tracking numbers as strings and process each unique) Tj ET
+BT /F1 10 Tf 46 599 Td (carrier and number once. Implement USPS end to end. For other carriers, report the number and) Tj ET
+BT /F1 10 Tf 46 585 Td (carrier as unsupported so every input is accounted for. Choose your own language and storage.) Tj ET
+BT /F2 12 Tf 46 565 Td (What to build) Tj ET
+BT /F1 10 Tf 46 543 Td (1. Write a scraper for the public USPS tracking results page. Extract the current status,) Tj ET
+BT /F1 10 Tf 46 529 Td (expected delivery date when shown, and every visible scan in the shipment history. For each) Tj ET
+BT /F1 10 Tf 46 515 Td (scan, keep the carrier's wording, scan date and time, and location when available. Keep) Tj ET
+BT /F1 10 Tf 46 501 Td (retrieval time separate from scan time. Preserve missing values and ambiguous time zones.) Tj ET
+BT /F1 10 Tf 46 484 Td (2. Save events across runs. A repeated page should add zero events. A newly reported scan should) Tj ET
+BT /F1 10 Tf 46 470 Td (appear even when its timestamp is older than the latest scan already stored.) Tj ET
+BT /F1 10 Tf 46 453 Td (3. Schedule each shipment independently using the rules below. Persist the next check so) Tj ET
+BT /F1 10 Tf 46 439 Td (restarting the worker resumes the schedule. Make intervals configurable so reviewers can run a) Tj ET
+BT /F1 10 Tf 46 425 Td (demonstration in minutes.) Tj ET
+BT /F1 10 Tf 46 408 Td (4. Handle a missing tracking history, changed page layout and temporary network failures without) Tj ET
+BT /F1 10 Tf 46 394 Td (losing prior scans. Bound concurrency, honor retry delays and pause on access denial. Keep) Tj ET
+BT /F1 10 Tf 46 380 Td (supplied tracking numbers out of public repositories and demos. Use redacted saved pages for) Tj ET
+BT /F1 10 Tf 46 366 Td (repeatable tests and for the demonstration if live automated access is unavailable or) Tj ET
+BT /F1 10 Tf 46 352 Td (unconfirmed.) Tj ET
+BT /F1 10 Tf 46 332 Td (Active shipment, delivery date unknown or in the future  /  In six hours, or at the start of the) Tj ET
+BT /F1 10 Tf 46 318 Td (expected local delivery day if sooner) Tj ET
+BT /F1 10 Tf 46 301 Td (Expected delivery date is today, or status changes to Out for Delivery  /  Every 30 minutes) Tj ET
+BT /F1 10 Tf 46 284 Td (Delivery is rescheduled and shipment is no longer out for delivery  /  Recalculate using the) Tj ET
+BT /F1 10 Tf 46 270 Td (revised date) Tj ET
+BT /F1 10 Tf 46 253 Td (Expected date has passed and there is no current Out for Delivery scan  /  Resume six-hour) Tj ET
+BT /F1 10 Tf 46 239 Td (checks) Tj ET
+BT /F1 10 Tf 46 222 Td (Delivered  /  Save the final scan and stop polling) Tj ET
+BT /F1 10 Tf 46 202 Td (Use the destination time zone to determine “today.” Document your fallback when it is missing) Tj ET
+BT /F1 10 Tf 46 188 Td (and how you decide an Out for Delivery scan has gone stale.) Tj ET
+BT /F1 9 Tf 46 27 Td (FenixCommerce   |   Engineering internship                                  1 / 2) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
+endobj
+7 0 obj
+<< /Length 4213 >>
+stream
+BT /F2 12 Tf 46 745 Td (Parallel fetching at scale) Tj ET
+BT /F1 10 Tf 46 723 Td (Use a configurable pool of worker threads to fetch multiple tracking pages concurrently.) Tj ET
+BT /F1 10 Tf 46 709 Td (Thousands of numbers may become due at the same instant. Queue them durably, let each thread) Tj ET
+BT /F1 10 Tf 46 695 Td (claim a distinct shipment, and cap both the number of in-flight requests and the request rate) Tj ET
+BT /F1 10 Tf 46 681 Td (per carrier across all threads. A timed-out request should release its worker. If a worker) Tj ET
+BT /F1 10 Tf 46 667 Td (crashes, another worker must be able to recover its job without duplicating scans. Give) Tj ET
+BT /F1 10 Tf 46 653 Td (delivery-day shipments priority while continuing to serve six-hour checks.) Tj ET
+BT /F2 12 Tf 46 633 Td (Load test) Tj ET
+BT /F1 10 Tf 46 611 Td (Generate 5,000 distinct synthetic USPS numbers due at once. Run against a local HTTP server that) Tj ET
+BT /F1 10 Tf 46 597 Td (serves tracking pages with a fixed response delay and records concurrent requests. Run the same) Tj ET
+BT /F1 10 Tf 46 583 Td (batch with one thread and then with 16, resetting the database between runs. Report elapsed) Tj ET
+BT /F1 10 Tf 46 569 Td (time, shipments per minute, peak simultaneous requests, and the 95th-percentile delay between a) Tj ET
+BT /F1 10 Tf 46 555 Td (shipment becoming due and its request starting. Identify the machine and configured rate limits) Tj ET
+BT /F1 10 Tf 46 541 Td (so reviewers can reproduce the comparison.) Tj ET
+BT /F1 10 Tf 46 521 Td (Show that the 16-thread run overlaps requests, stays within its configured caps, and accounts) Tj ET
+BT /F1 10 Tf 46 507 Td (for every shipment. In a separate run, have the server return temporary errors and interrupt a) Tj ET
+BT /F1 10 Tf 46 493 Td (worker mid-batch. After recovery, reconcile completed and pending jobs against the input and) Tj ET
+BT /F1 10 Tf 46 479 Td (check the stored events for duplicates. Include the command and results with your submission.) Tj ET
+BT /F2 12 Tf 46 459 Td (What to submit) Tj ET
+BT /F1 10 Tf 46 437 Td (Provide a private repository or ZIP with the code, setup instructions, a sample CSV with) Tj ET
+BT /F1 10 Tf 46 423 Td (synthetic identifiers, redacted page fixtures, and tests. Include a command to import the batch,) Tj ET
+BT /F1 10 Tf 46 409 Td (a command to run the worker, and a way to inspect one shipment's event history, last successful) Tj ET
+BT /F1 10 Tf 46 395 Td (check and next scheduled check. A CLI is sufficient.) Tj ET
+BT /F2 12 Tf 46 375 Td (What to demonstrate) Tj ET
+BT /F1 10 Tf 46 353 Td (Replay a shipment with expected delivery tomorrow. At 10 p.m. local time the next check should) Tj ET
+BT /F1 10 Tf 46 339 Td (be midnight. At midnight the next check should become 12:30 a.m. Replay the same page, restart) Tj ET
+BT /F1 10 Tf 46 325 Td (the worker, then introduce a Delivered scan. Show that history contains each distinct scan once,) Tj ET
+BT /F1 10 Tf 46 311 Td (the final status survives another restart, and no further check is scheduled. Show the batch) Tj ET
+BT /F1 10 Tf 46 297 Td (totals for tracked, unsupported and invalid inputs.) Tj ET
+BT /F2 12 Tf 46 277 Td (How we will evaluate the submission) Tj ET
+BT /F1 10 Tf 46 255 Td (Event extraction  /  30%  /  Correct status, scan history, dates, locations and missing fields) Tj ET
+BT /F1 10 Tf 46 238 Td (Adaptive scheduling  /  20%  /  Six-hour and 30-minute intervals, local day boundaries,) Tj ET
+BT /F1 10 Tf 46 224 Td (rescheduling and terminal state) Tj ET
+BT /F1 10 Tf 46 207 Td (Parallel fetching and throughput  /  20%  /  Measured overlap, bounded request rate, batch) Tj ET
+BT /F1 10 Tf 46 193 Td (completion and reproducible load-test results) Tj ET
+BT /F1 10 Tf 46 176 Td (Data integrity and recovery  /  20%  /  Duplicate inputs, repeated pages, late scans, restarts) Tj ET
+BT /F1 10 Tf 46 162 Td (and temporary failures) Tj ET
+BT /F1 10 Tf 46 145 Td (Reproducibility and clarity  /  10%  /  Runnable setup, deterministic tests, inspectable output) Tj ET
+BT /F1 10 Tf 46 131 Td (and documented assumptions) Tj ET
+BT /F1 9 Tf 46 27 Td (FenixCommerce   |   Engineering internship                                  2 / 2) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 7 0 R >>
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000218 00000 n 
+0000000320 00000 n 
+0000004024 00000 n 
+0000004160 00000 n 
+0000008425 00000 n 
+trailer
+<< /Size 9 /Root 1 0 R >>
+startxref
+8561
+%%EOF
